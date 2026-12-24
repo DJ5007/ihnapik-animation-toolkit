@@ -1,0 +1,11 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const t=require('../core.js');
+test('credit allocation, budget and plan share',()=>assert.deepEqual(t.credits({scenes:8,attempts:2,perAttempt:40,planCredits:1000,planPrice:100,budget:840}),{total:640,cost:64,remaining:200,share:64}));
+test('over budget is reflected, not clamped',()=>assert.equal(t.credits({scenes:3,attempts:2,perAttempt:10,planCredits:100,planPrice:0,budget:40}).remaining,-20));
+test('invalid inputs',()=>{assert.throws(()=>t.credits({scenes:2,attempts:2,perAttempt:40,planCredits:0,planPrice:10,budget:20}));assert.throws(()=>t.credits({scenes:1.5,attempts:2,perAttempt:40,planCredits:100,planPrice:10,budget:20}))});
+test('shorts ratios and loops',()=>assert.deepEqual(t.metrics({views:100,engaged:50,likes:10,comments:1,shares:4,avgSeconds:30,duration:20,shown:100,viewed:40}),{engagement:15,retention:150,engagedRate:50,viewRate:40}));
+test('zero denominator and missing optional inputs',()=>assert.deepEqual(t.metrics({views:0,engaged:'',likes:0,comments:0,shares:0,avgSeconds:0,duration:10,shown:'',viewed:''}),{engagement:null,retention:0,engagedRate:null,viewRate:null}));
+test('impossible feed counts rejected',()=>assert.throws(()=>t.metrics({views:10,engaged:0,likes:0,comments:0,shares:0,avgSeconds:5,duration:10,shown:1,viewed:2})));
+test('scene summary',()=>assert.deepEqual(t.summarize([{seconds:3,status:'done'},{seconds:4,status:'planned'}]),{seconds:7,done:1,total:2}));
+test('CSV quoting and spreadsheet formula shielding',()=>assert.ok(t.csv([{title:'=SUM(A1)',seconds:3,status:'planned',notes:'A "quote", B'}]).includes('"\'=SUM(A1)","3","planned","A ""quote"", B"')));
